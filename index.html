@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Morning as a Lending Manager · research showcase</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f731b'/%3E%3Cpath d='M16 6c-4 4-5 9-3 14l3 6 3-6c2-5 1-10-3-14z' fill='%23f6efc0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1f731b"/><path d="M20 7c-5 5-6.5 11.5-4 18l4 8 4-8c2.5-6.5 1-13-4-18z" fill="#f6efc0"/></svg>
+      <div>
+        <p class="brand-title">A Morning as a Lending Manager</p>
+        <p class="brand-title brand-home">Horizon Farm Credit</p>
+        <p class="brand-sub">Team 1 · Research brought to life</p>
+      </div>
+    </div>
+    <nav class="levels" id="levels" aria-label="Levels" hidden></nav>
+    <div class="top-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="startOver" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7"/><path d="M3 2.5V5h2.5"/></svg>Start over</button>
+    </div>
+  </header>
+
+  <main id="stage" tabindex="-1"></main>
+
+  <div class="live" aria-live="polite" id="live"></div>
+
+  <dialog id="confirmRestart" aria-labelledby="restartTitle">
+    <div class="dlg dlg-small">
+      <h2 id="restartTitle">Start over for a new player?</h2>
+      <p>What's been entered so far is kept as an unfinished game.</p>
+      <div class="row-end"><button type="button" class="btn btn-ghost" data-close>Keep playing</button><button type="button" class="btn btn-primary" id="confirmRestartBtn">Start over</button></div>
+    </div>
+  </dialog>
+
+  <!-- Facilitator panel: Shift + Alt + F (Mac: Shift + Option + F), or add #facilitator to the address -->
+  <dialog id="facilitator" aria-labelledby="facTitle">
+    <div class="dlg">
+      <div class="dlg-head"><h2 id="facTitle">Facilitator panel</h2><button type="button" class="btn btn-ghost" data-close>Close</button></div>
+      <div class="dlg-body" id="facBody"></div>
+    </div>
+  </dialog>
+
+  <script src="js/data.js"></script>
+  <script src="js/office3d.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
