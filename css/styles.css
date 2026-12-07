@@ -1189,3 +1189,19 @@ main:has(.feel-table) { max-width: 1440px; }
 .using-pointer :focus-visible, .using-pointer input:focus-visible + label { outline: none !important; }
 .feel-table:has(#realHead[hidden]) td:nth-child(2) { border-radius: 0 12px 12px 0; } /* rounded right edge before comparing */
 .thanks-end { margin-top: 1rem; }
+
+/* summary cards open smoothly: the card unrolls downward, then its parts fade in one after another */
+.real { animation: realReveal .8s cubic-bezier(.25,.8,.25,1) both; }
+@keyframes realReveal {
+  from { opacity: 0; transform: translateY(16px); clip-path: inset(0 0 100% 0 round 16px); }
+  to { opacity: 1; transform: none; clip-path: inset(-40px -40px -40px -40px round 16px); }
+}
+.real > * { animation: realPart .5s cubic-bezier(.25,.8,.25,1) both; }
+.real > :nth-child(1) { animation-delay: .2s; }
+.real > :nth-child(2) { animation-delay: .3s; }
+.real > :nth-child(3) { animation-delay: .38s; }
+.real > :nth-child(4) { animation-delay: .46s; }
+.real > :nth-child(5) { animation-delay: .54s; }
+.real > :nth-child(n+6) { animation-delay: .62s; }
+@keyframes realPart { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .real, .real > * { animation: none; } }

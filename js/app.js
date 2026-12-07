@@ -235,6 +235,22 @@
       <p class="wm-now" aria-hidden="true"><span>You’re at stage ${L.n} of 5</span><b>${esc(L.stage)}</b>${sec.label ? `<em><span class="wm-arrow">↑</span> Look at its <b>${esc(sec.label)}</b> row${sec.note ? `: ${esc(sec.note)}` : ""}</em>` : ""}</p></div>
     </figure>`;
   }
+  /* Slow, eased page scroll. Stops if the visitor scrolls or clicks themselves. */
+  function glideTo(y, ms, delay = 0) {
+    if (!ms) { window.scrollTo(0, y); return; }
+    let stop = false; const cancel = () => { stop = true; };
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((ev) => window.addEventListener(ev, cancel, { once: true, passive: true }));
+    setTimeout(() => {
+      const y0 = window.scrollY, t0 = performance.now(), ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const step = (now) => {
+        if (stop) return;
+        const t = Math.min(1, (now - t0) / ms);
+        window.scrollTo(0, y0 + (y - y0) * ease(t));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, delay);
+  }
   function showReal(el, id, extra, nextLabel, nextScene, onNext) {
     const q = D.quotes[id]; const L = level(id);
     $$(".real", el).forEach((old) => old.remove()); // never show the same ending twice
@@ -256,7 +272,9 @@
       if (onNext) await onNext();
       go(nextScene);
     });
-    box.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+    // glide the page down to the card slowly (the browser's own smooth scroll felt like a jump)
+    const target = Math.max(0, box.getBoundingClientRect().bottom + window.scrollY - window.innerHeight + 24);
+    if (target > window.scrollY) glideTo(target, reduced ? 0 : 1100, reduced ? 0 : 250);
     $("#nextBtn", box).focus({ preventScroll: true });
   }
 
