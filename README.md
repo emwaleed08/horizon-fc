@@ -7,8 +7,8 @@ The player is Jordan, an agricultural lending manager at Horizon Farm Credit, re
 | Level | What the player does | Journey map stage |
 |---|---|---|
 | 1 Prepare | Sees the calendar and opens the dashboard | Check-in preparation |
-| 2 Find team | Picks their 5 people out of 48 names | Team loan identification |
-| 3 Spot | Chooses which of Sam's loans (green, yellow, red) to look into | Priority loan identification |
+| 2 Find team | Filters the dashboard like the real one: ticks their name under Lending manager, then Sam under Lender (or scrolls the full list of 120) | Team loan identification |
+| 3 Pick loans | Chooses which of Sam's loans (green, yellow, red) to look into | Priority loan identification |
 | 4 Investigate | Flips open 4 red case files and decides: Sam's problem, or a good reason? | Delay analysis |
 | 5 Check-in | Chats with Sam; choices change his replies | Review and follow-up |
 | Reflect | Picks how each level felt, then sees real managers' feelings from the journey map. Shares their experience. | All |
@@ -53,6 +53,8 @@ Players' answers are **never** sent to GitHub. They stay in the browser on the s
 - Keep the same browser and the same link all day.
 - When a player finishes, they press **Next player**. If someone walks away mid-game, press **Start over** (top right). Their answers so far are kept and marked unfinished.
 - Starting a new player never deletes earlier answers.
+- Players can click any level they have already reached in the top bar to go back to it.
+- **For testing:** add `?level=3` to the link (1–5, or 6 for Reflect) to open that level directly. Test runs are never saved.
 
 ### Facilitator panel (hidden from players)
 

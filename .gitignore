@@ -1,0 +1,10 @@
+# Private research material: interview transcripts, survey data, photos of our models.
+# The repo is public on GitHub Pages, so this must never be pushed.
+research/
+
+# Local tool and OS files
+.claude/
+.DS_Store
+**/.DS_Store
+*.log
+.vscode/

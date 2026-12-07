@@ -40,6 +40,8 @@
   }
   /* Shade a #rrggbb colour by factor f */
   const shadeHex = (hex, f) => "#" + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * f))).toString(16).padStart(2, "0")).join("");
+  /* Shade toward a warm tone (red keeps more light than blue), so fair skin doesn't turn grey in shadow */
+  const warmShade = (hex, f) => "#" + [[1, 0.55], [3, 1], [5, 1.35]].map(([i, k]) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * Math.pow(f, k))))).map((v) => v.toString(16).padStart(2, "0")).join("");
   /* A rounded-box head: like a cube with soft, round corners (a "squircle" in both plan and profile).
      Centre (x, y, z); R = half-width, V = half-height. paint(band, angle) gives each panel's base colour. */
   function ball(R, V, x, y, z, paint, bands = 10, n = 24) {
@@ -67,9 +69,9 @@
         const clip = ft < fb ? `polygon(${cut}% 0, ${100 - cut}% 0, 100% 100%, 0 100%)` : `polygon(0 0, 100% 0, ${100 - cut}% 100%, ${cut}% 100%)`;
         const tilt = (lean * Math.PI) / 180;
         const Nx = nx * Math.cos(tilt), Ny = -Math.sin(tilt), Nz = nz * Math.cos(tilt);
-        const f = 0.76 + 0.3 * Math.max(0, Nx * L[0] + Ny * L[1] + Nz * L[2]);
+        const f = 0.86 + 0.18 * Math.max(0, Nx * L[0] + Ny * L[1] + Nz * L[2]);
         const ang = ((Math.atan2(mx, mz) * 180) / Math.PI + 360) % 360;
-        out += `<div class="pl cylp" style="width:${px(w)};height:${px(h)};margin:${px(-h / 2)} 0 0 ${px(-w / 2)};clip-path:${clip};transform:translate3d(${px(x + mx * fc)},${px(y + yc)},${px(z + mz * fc)}) rotateY(${phi.toFixed(2)}deg) rotateX(${lean.toFixed(2)}deg);background:${shadeHex(paint(b, ang), f)}"></div>`;
+        out += `<div class="pl cylp" style="width:${px(w)};height:${px(h)};margin:${px(-h / 2)} 0 0 ${px(-w / 2)};clip-path:${clip};transform:translate3d(${px(x + mx * fc)},${px(y + yc)},${px(z + mz * fc)}) rotateY(${phi.toFixed(2)}deg) rotateX(${lean.toFixed(2)}deg);background:${warmShade(paint(b, ang), f)}"></div>`;
       }
     }
     return `<div class="cylg">${out}</div>`;
@@ -85,7 +87,7 @@
   }
 
   const C = {
-    skin: { front: "#e5b48a", side: "#cf9c73", top: "#edc29b" },
+    skin: { front: "#f6dcc8", side: "#e8c7ae", top: "#fae6d6" },
     hair: { front: "#4a3826", side: "#3c2d1e", top: "#5a4530" },
     jacket: { front: "#1f6b1b", side: "#175414", top: "#2a7d25" },
     trousers: { front: "#38413a", side: "#2b322d", top: "#46504a" },
@@ -121,7 +123,7 @@
           ${cub(9, 9, 9, 0, 26, 0, C.skin, "hand3d")}
         </div>
       </div>`;
-    const eyes = `<i class="brow" style="left:5px"></i><i class="brow" style="right:5px"></i><i class="eye" style="left:6px"></i><i class="eye" style="right:6px"></i><i class="cheek" style="left:3px"></i><i class="cheek" style="right:3px"></i><i class="smile"></i>`;
+    const eyes = `<i class="jaw"></i><i class="brow" style="left:5px"></i><i class="brow" style="right:5px"></i><i class="eye" style="left:6px"></i><i class="eye" style="right:6px"></i><i class="nose"></i><i class="smile"></i>`;
     const shirt = `<i class="shirt"></i><i class="lapel l"></i><i class="lapel r"></i><i class="jbtn" style="top:25px"></i><i class="jbtn" style="top:34px"></i><i class="idbadge"></i>`;
     return `<div class="person" id="mgr">
       <div class="body">
@@ -133,10 +135,13 @@
           <div class="headbox" style="width:28px;height:30px;margin:-15px 0 0 -14px;transform:translate3d(0,-142px,0)">
             ${ball(13.5, 14.5, 14, 15, 0, (b, a) => {
               const c = Math.cos((a * Math.PI) / 180);
-              const hair = b <= 1 || (b === 2 && c < 0.8) || (b === 3 && c < -0.1) || (b <= 5 && c < -0.5);
-              return hair ? "#4a3826" : "#e5b48a";
+              const hair = b <= 1 || (b === 2 && c < 0.8) || (b === 3 && c < 0.5) || (b <= 5 && c < -0.5);
+              return hair ? "#4a3826" : "#f6dcc8";
             })}
             ${plane(18, 18, 14, 17, 13.8, "", "transparent", "facedecal", eyes)}
+            ${cub(3, 6, 5, 0.4, 16.5, -1, C.skin, "ear")}${cub(3, 6, 5, 27.6, 16.5, -1, C.skin, "ear")}
+            ${cub(21, 6, 17, 15, 0.6, 1.5, C.hair, "quiff", "", "rotateZ(-5deg)")}
+            ${cub(15, 4.5, 5, 17, 2.6, 9.6, C.hair, "quiff", "", "rotateZ(-12deg) rotateX(-18deg)")}
           </div>
         </div>
       </div>
@@ -149,7 +154,7 @@
     const cal = `<b>TUESDAY</b><span>9:00 Team huddle</span><span class="hl">10:30 Check-in: Sam</span><span>1:00 Dairy visit</span>`;
     const screen = `<div class="scr-bar"></div><div class="scr-row"><i class="g"></i></div><div class="scr-row"><i class="r"></i></div><div class="scr-row"><i class="y"></i></div><div class="scr-row"><i class="r"></i></div>`;
     return mergeStyles(`
-      <div class="cam" id="cam"><div class="world">
+      <div class="cam intro" id="cam"><div class="world">
         ${plane(1100, 900, 0, 0, 100, "rotateX(90deg)", "", "floor")}
         ${plane(1100, 430, 0, -215, -350, "", "", "wall")}
         ${plane(600, 430, -550, -215, -50, "rotateY(90deg)", "", "wall side")}
@@ -179,7 +184,7 @@
         ${cub(12, 14, 12, 100, -85, 50, C.mug)}
         ${plane(40, 52, 122, -78.5, 40, "rotateX(90deg) rotateZ(8deg)", "#fffdf3", "paper")}
         <!-- stool -->
-        ${stool(28, -20)}
+        ${stool(40, -20)}
         ${person()}
       </div></div>`);
   }
@@ -201,7 +206,6 @@
         <p class="ov-time"></p>
         <p class="ov-note"><b></b><span></span></p>
         <p class="ov-bubble" hidden></p>
-        <svg class="ov-lead" aria-hidden="true" hidden><path class="lead-under"/><path class="lead-line"/><circle class="lead-dot" r="4.5"/></svg>
         <button type="button" class="ov-hit" tabindex="-1" aria-hidden="true" hidden></button>
         <button type="button" class="btn btn-primary ov-action" hidden><span class="ov-action-txt"></span> <span class="arr" aria-hidden="true">→</span></button>`;
       layer.querySelector(".ov-time").textContent = ov.time;
@@ -213,6 +217,13 @@
       const act = () => { if (ov.onAction) ov.onAction(); };
       layer.querySelector(".ov-action").addEventListener("click", act);
       layer.querySelector(".ov-hit").addEventListener("click", act);
+      /* hovering or focusing either the button or the laptop lights up both, so they read as one thing */
+      const hot = (on) => root.classList.toggle("lap-hot", on);
+      [".ov-action", ".ov-hit"].forEach((sel) => {
+        const el = layer.querySelector(sel);
+        el.addEventListener("pointerenter", () => hot(true)); el.addEventListener("pointerleave", () => hot(false));
+        el.addEventListener("focus", () => hot(true)); el.addEventListener("blur", () => hot(false));
+      });
     }
     const mgr = root.querySelector("#mgr");
     const cam = root.querySelector("#cam");
@@ -252,29 +263,23 @@
       bub.classList.toggle("tail-right", lapRight);
       bub.classList.toggle("tail-left", !lapRight);
       clampTo(bub, lapRight ? head.l - bub.offsetWidth - 16 : head.r + 16, head.t - bub.offsetHeight * 0.55);
-      // the action sits on the open floor below and beyond the laptop, away from Jordan,
-      // joined to the laptop screen by a short curved leader line
+      // the action sits in the clear space beside the desk, away from Jordan
       const deskFaces = [...root.querySelectorAll(".desktop .f")].map(box);
       const desk = { l: Math.min(...deskFaces.map((f) => f.l)), r: Math.max(...deskFaces.map((f) => f.r)), t: Math.min(...deskFaces.map((f) => f.t)), b: Math.max(...deskFaces.map((f) => f.b)) };
       const gap = 40;
       clampTo(actn, lapRight ? Math.max(lap.r, desk.r) + gap : Math.min(lap.l, desk.l) - actn.offsetWidth - gap, desk.t + (desk.b - desk.t) * 0.35 - actn.offsetHeight / 2);
-      const ax = actn.offsetLeft, ay = actn.offsetTop, aw = actn.offsetWidth, ah = actn.offsetHeight;
-      const sx = lapRight ? lap.r + 3 : lap.l - 3, sy = lap.cy;
-      const ex = lapRight ? ax - 4 : ax + aw + 4, ey = ay + ah / 2;
-      const lead = layer.querySelector(".ov-lead");
-      lead.setAttribute("width", W); lead.setAttribute("height", root.querySelector(".vp").clientHeight);
-      const bend = (ex - sx) * 0.55;
-      const d = `M${sx},${sy} C${sx + bend},${sy} ${ex - bend * 0.4},${ey} ${ex},${ey}`;
-      lead.querySelector(".lead-under").setAttribute("d", d);
-      lead.querySelector(".lead-line").setAttribute("d", d);
-      const dot = lead.querySelector(".lead-dot"); dot.setAttribute("cx", sx); dot.setAttribute("cy", sy);
+      // never let the button collide with the reminder: if they overlap, drop the button below it
+      const rect = (el) => ({ l: el.offsetLeft, t: el.offsetTop, r: el.offsetLeft + el.offsetWidth, b: el.offsetTop + el.offsetHeight });
+      const hits = (a, b, m = 10) => a.l < b.r + m && a.r > b.l - m && a.t < b.b + m && a.b > b.t - m;
+      if (hits(rect(actn), rect(note))) clampTo(actn, actn.offsetLeft, rect(note).b + 16);
+      if (hits(rect(bub), rect(note))) clampTo(bub, rect(note).l - bub.offsetWidth - 16, bub.offsetTop);
       const pad = 8;
       Object.assign(hit.style, { left: lap.l - pad + "px", top: lap.t - pad + "px", width: lap.r - lap.l + pad * 2 + "px", height: lap.b - lap.t + pad * 2 + "px" });
     }
     let trackUntil = 0, raf = 0;
     const track = () => { placeOverlays(); if (performance.now() < trackUntil) raf = requestAnimationFrame(track); };
     const follow = (ms) => { trackUntil = Math.max(trackUntil, performance.now() + ms); cancelAnimationFrame(raf); raf = requestAnimationFrame(track); };
-    const reveal = () => { if (!layer) return; ["ov-bubble", "ov-action", "ov-hit", "ov-lead"].forEach((c) => layer.querySelector("." + c).removeAttribute("hidden")); follow(reduced ? 0 : 1900); };
+    const reveal = () => { if (!layer) return; ["ov-bubble", "ov-action", "ov-hit"].forEach((c) => layer.querySelector("." + c).removeAttribute("hidden")); follow(reduced ? 0 : 1900); };
     const vpEl0 = root.querySelector(".vp");
     const fitCam = () => { if (opts.fit) cam.style.scale = Math.max(.62, Math.min(1.1, vpEl0.clientHeight / opts.fit)).toFixed(3); };
     fitCam();
@@ -288,7 +293,7 @@
       mgr.classList.add("sitting", "typing");
       place(22, -20, 90, 0);
       scr.classList.add("on");
-      cam.classList.add("close");
+      cam.classList.remove("intro"); cam.classList.add("close");
       const sk = root.querySelector("#skip3d"); if (sk) sk.hidden = true;
       reveal();
       if (opts.onDone) opts.onDone();
@@ -297,7 +302,6 @@
     if (reduced) { endState(); }
     else {
       place(-250, -300, 0, 0);
-      cam.classList.add("intro");
       at(400, () => { mgr.classList.add("walking"); place(-250, -20, 0, 1700); });
       at(2150, () => { place(-250, -20, 90, 350); });
       at(2500, () => { place(-8, -20, 90, 1800); });
@@ -324,7 +328,7 @@
         const ox = s.left + s.width / 2 - vp.left, oy = s.top + s.height / 2 - vp.top;
         const vpEl = root.querySelector(".vp");
         vpEl.style.transformOrigin = `${ox}px ${oy}px`;
-        vpEl.classList.add("dive");
+        root.classList.add("diving"); vpEl.classList.add("dive");
         return new Promise((r) => setTimeout(r, 950));
       }
     };
@@ -371,7 +375,7 @@
       <div class="vp">
         <div class="g3d" role="img" aria-label="Jordan, a fictional lending manager, sitting at an office desk with a laptop.">${greeterHTML()}</div>
         <p class="g-bubble" id="gBubble">${opts.say || ""}</p>
-        <button type="button" class="g-hit" aria-label="Jordan. Press to wave hello."></button>
+        <button type="button" class="g-hit" aria-label="${opts.bow ? "Jordan. Press to see Jordan bow." : "Jordan. Press to wave hello."}"></button>
       </div>`;
     const mgr = root.querySelector("#mgr");
     const vp = root.querySelector(".vp");
@@ -399,7 +403,13 @@
 
     let tm = 0;
     function wave() {
+      if (!root.isConnected) { clearInterval(loop); return; }
       clearTimeout(tm);
+      if (opts.bow) { // a seated thank-you bow instead of a wave
+        mgr.classList.remove("bowing"); void mgr.offsetWidth; mgr.classList.add("bowing");
+        tm = setTimeout(() => mgr.classList.remove("bowing"), 2000);
+        return;
+      }
       mgr.classList.remove("waving");
       void mgr.offsetWidth;
       mgr.classList.add("waving");
