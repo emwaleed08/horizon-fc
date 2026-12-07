@@ -8,3 +8,6 @@ research/
 **/.DS_Store
 *.log
 .vscode/
+
+# Notes for Claude Code (still read locally, just not published)
+CLAUDE.md
